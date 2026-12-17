@@ -223,11 +223,11 @@ body.modal-open {
 }
 
 .brand-title {
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
   font-size: 1.24rem;
   font-weight: 600;
   letter-spacing: 0.14em;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--gold-bright);
   line-height: 1.15;
 }
@@ -1428,7 +1428,7 @@ html[data-theme="light"] .btn-primary {
   font-size: 0.85rem;
   letter-spacing: 0.22em;
   color: var(--gold);
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .footer-attribution {

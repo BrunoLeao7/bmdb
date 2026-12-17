@@ -572,6 +572,8 @@ async function loadMovies() {
   if (!isSupabaseConfigured()) {
     $('configNoticeBanner').classList.remove('hidden');
     state.movies = [];
+    state.loading = false;
+    $('loadingState').classList.add('hidden');
     applyFiltersAndRender();
     return;
   }
@@ -588,6 +590,8 @@ async function loadMovies() {
       '/rest/v1/movies?select=*&order=watched_date.desc.nullslast,created_at.desc'
     );
     state.movies = Array.isArray(rows) ? rows : [];
+    state.loading = false;
+    $('loadingState').classList.add('hidden');
     applyFiltersAndRender();
 
     // Suporta link direto por hash (#filme=UUID)
@@ -595,6 +599,8 @@ async function loadMovies() {
       const stillExists = state.movies.find((m) => m.id === state.selectedMovieId);
       if (stillExists) {
         renderReaderView(stillExists);
+        $('collectionView').classList.add('hidden');
+        $('readerView').classList.remove('hidden');
       } else {
         showCollectionView();
       }
@@ -807,7 +813,7 @@ function applyFiltersAndRender() {
 function renderEmptyStateContent() {
   const hasMovies = state.movies.length > 0;
   if (!hasMovies) {
-    $('emptyStateTitle').textContent = 'O caderno ainda está em branco';
+    $('emptyStateTitle').textContent = 'O BMDb ainda está em branco';
     $('emptyStateDesc').textContent = state.session
       ? 'Comece adicionando sua primeira análise manualmente ou usando a busca integrada (TMDb / OMDb).'
       : 'Nenhuma análise foi registrada até o momento. Quando novas sessões forem catalogadas, elas aparecerão aqui.';
@@ -1236,7 +1242,7 @@ function exportBackupJson() {
   }));
 
   const payload = {
-    app: 'Caderno de Cinema',
+    app: 'BMDb',
     version: 1,
     exported_at: new Date().toISOString(),
     total: cleanMovies.length,
@@ -1246,7 +1252,7 @@ function exportBackupJson() {
   const dateStamp = new Date().toISOString().slice(0, 10);
   downloadBlob(
     JSON.stringify(payload, null, 2),
-    `caderno-de-cinema-backup-${dateStamp}.json`,
+    `bmdb-backup-${dateStamp}.json`,
     'application/json;charset=utf-8'
   );
   showToast('Backup .json exportado (sem chaves de API).', 'success');
@@ -1895,7 +1901,7 @@ async function handleMovieFormSubmit(event) {
     } else {
       saved = await createMovie(payload);
       state.movies.unshift(saved);
-      showToast('Análise registrada no caderno.', 'success');
+      showToast('Análise registrada no BMDb.', 'success');
     }
 
     state.formInitialSnapshot = getFormSnapshot();

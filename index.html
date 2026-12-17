@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: http: data:; connect-src 'self' https://*.supabase.co https://api.themoviedb.org https://www.omdbapi.com; base-uri 'self'; object-src 'none';" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>Caderno de Cinema — Arquivo Pessoal</title>
+  <title>BMDb — Bruno Movie Database</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -28,8 +28,8 @@
           </svg>
         </span>
         <span class="brand-text">
-          <span class="brand-title">Caderno de Cinema</span>
-          <span class="brand-subtitle">Arquivo &amp; Crítica Pessoal</span>
+          <span class="brand-title">BMDb</span>
+          <span class="brand-subtitle">Bruno Movie Database</span>
         </span>
       </button>
 
@@ -86,7 +86,7 @@
       </div>
 
       <!-- Painel de estatísticas -->
-      <section id="statsSection" class="stats-panel" aria-label="Estatísticas do caderno">
+      <section id="statsSection" class="stats-panel" aria-label="Estatísticas do BMDb">
         <div class="deco-divider deco-divider-top" aria-hidden="true">
           <span>◆</span><span class="line"></span><span class="label">Panorama do Acervo</span><span class="line"></span><span>◆</span>
         </div>
@@ -181,7 +181,7 @@
       <!-- Estados de carregamento / erro / vazio -->
       <div id="loadingState" class="state-box hidden" role="status">
         <div class="deco-spinner" aria-hidden="true"></div>
-        <p>Abrindo os arquivos do caderno...</p>
+        <p>Abrindo os arquivos do BMDb...</p>
       </div>
 
       <div id="errorState" class="state-box state-error hidden" role="alert">
@@ -192,7 +192,7 @@
 
       <div id="emptyState" class="state-box empty-state hidden">
         <div class="empty-ornament" aria-hidden="true">◆ ─── ✦ ─── ◆</div>
-        <h3 id="emptyStateTitle">O caderno ainda está em branco</h3>
+        <h3 id="emptyStateTitle">O BMDb ainda está em branco</h3>
         <p id="emptyStateDesc">Nenhuma análise foi registrada até o momento. Quando novas sessões forem catalogadas, elas aparecerão aqui.</p>
         <button type="button" id="emptyAddBtn" class="btn btn-primary hidden">+ Registrar primeira análise</button>
       </div>
@@ -326,7 +326,7 @@
 
   <footer class="site-footer no-print">
     <div class="container footer-inner">
-      <p class="footer-brand">◆ Caderno de Cinema ◆</p>
+      <p class="footer-brand">◆ BMDb — Bruno Movie Database ◆</p>
       <p class="footer-attribution">
         Arquivo pessoal de crítica cinematográfica. Metadados de filmes podem ser obtidos via TMDb ou OMDb (este produto utiliza a API do TMDb, mas não é endossado ou certificado pelo TMDb).
       </p>
@@ -372,7 +372,7 @@
     <div class="modal modal-lg">
       <div class="modal-header">
         <div>
-          <span class="modal-kicker">Caderno de Análises</span>
+          <span class="modal-kicker">BMDb · Bruno Movie Database</span>
           <h2 id="editorModalTitle" class="modal-title">Nova Análise</h2>
         </div>
         <button type="button" id="closeEditorModalBtn" class="btn-icon modal-close" aria-label="Fechar">×</button>
@@ -420,7 +420,7 @@
             <div class="form-row-2">
               <div class="field">
                 <label for="fieldTitle">Título do Filme *</label>
-                <input type="text" id="fieldTitle" class="input" required placeholder="Nome exibido no caderno" />
+                <input type="text" id="fieldTitle" class="input" required placeholder="Nome exibido no BMDb" />
               </div>
               <div class="field">
                 <label for="fieldOriginalTitle">Título Original</label>
