@@ -2182,3 +2182,18 @@ html[data-theme="light"] .btn-primary {
   }
 }
 }
+
+/* Card de comparação Você vs IMDb */
+.stat-value.is-higher {
+  color: var(--teal);
+}
+
+.stat-value.is-lower {
+  color: var(--danger);
+}
+
+@media (max-width: 680px) {
+  .stat-cell-wide {
+    grid-column: 1 / -1;
+  }
+}

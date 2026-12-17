@@ -703,42 +703,75 @@ function renderStats() {
   const total = state.movies.length;
   $('statTotal').textContent = String(total);
 
-  const maxCard = $('statMaxCard');
+  const diffCard = $('statImdbDiffCard');
+  const diffEl = $('statImdbDiff');
+  const subEl = $('statImdbSub');
+  diffEl.classList.remove('is-higher', 'is-lower');
+
   if (total === 0) {
     $('statAvgFinal').textContent = '—';
     $('statAvgTech').textContent = '—';
     $('statAvgPersonal').textContent = '—';
-    $('statMaxScore').textContent = '—';
-    $('statMaxTitle').textContent = '';
-    maxCard.disabled = true;
-    maxCard.dataset.movieId = '';
+    diffEl.textContent = '—';
+    subEl.textContent = '';
+    diffCard.title = '';
     return;
   }
 
   let sumFinal = 0;
   let sumTech = 0;
   let sumPersonal = 0;
-  let bestMovie = state.movies[0];
-  let bestScore = getMovieScores(bestMovie).final;
+  let sumMineWithImdb = 0;
+  let sumImdb = 0;
+  let imdbCount = 0;
 
   for (const movie of state.movies) {
     const s = getMovieScores(movie);
     sumFinal += s.final;
     sumTech += s.tech;
     sumPersonal += s.personal;
-    if (s.final > bestScore) {
-      bestScore = s.final;
-      bestMovie = movie;
+
+    if (movie.imdb_rating !== null && movie.imdb_rating !== undefined && movie.imdb_rating !== '') {
+      const imdbVal = Number(movie.imdb_rating);
+      if (Number.isFinite(imdbVal)) {
+        sumImdb += imdbVal;
+        sumMineWithImdb += s.final;
+        imdbCount += 1;
+      }
     }
   }
 
   $('statAvgFinal').textContent = formatScore(sumFinal / total);
   $('statAvgTech').textContent = formatScore(sumTech / total);
   $('statAvgPersonal').textContent = formatScore(sumPersonal / total);
-  $('statMaxScore').textContent = formatScore(bestScore);
-  $('statMaxTitle').textContent = bestMovie.title;
-  maxCard.disabled = false;
-  maxCard.dataset.movieId = bestMovie.id;
+
+  if (imdbCount === 0) {
+    diffEl.textContent = '—';
+    subEl.textContent = 'Sem notas IMDb';
+    diffCard.title = 'Preencha a nota do IMDb em pelo menos uma análise para calcular a diferença.';
+    return;
+  }
+
+  const avgMine = sumMineWithImdb / imdbCount;
+  const avgImdb = sumImdb / imdbCount;
+  const diff = round2(avgMine - avgImdb);
+
+  if (diff > 0) {
+    diffEl.textContent = `+${formatScore(diff)}`;
+    diffEl.classList.add('is-higher');
+  } else if (diff < 0) {
+    diffEl.textContent = formatScore(diff);
+    diffEl.classList.add('is-lower');
+  } else {
+    diffEl.textContent = '0,0';
+  }
+
+  subEl.textContent =
+    imdbCount === total
+      ? `IMDb ${formatScore(avgImdb)}`
+      : `${formatScore(avgMine)} × ${formatScore(avgImdb)} (${imdbCount}/${total})`;
+
+  diffCard.title = `Comparando ${imdbCount} de ${total} filmes com nota no IMDb: sua média ${formatScore(avgMine)} vs. IMDb ${formatScore(avgImdb)}.`;
 }
 
 function applyFiltersAndRender() {
@@ -1971,11 +2004,6 @@ function bindEvents() {
     $('settingsStatus').classList.add('hidden');
     $('importStatus').classList.add('hidden');
     openModal('settingsModal');
-  });
-
-  $('statMaxCard').addEventListener('click', () => {
-    const id = $('statMaxCard').dataset.movieId;
-    if (id) openReaderView(id);
   });
 
   // Busca, filtro, ordenação, grade/lista
