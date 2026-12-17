@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: http: data:; connect-src 'self' https://*.supabase.co https://api.themoviedb.org https://www.omdbapi.com; base-uri 'self'; object-src 'none';" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Caderno de Cinema — Arquivo Pessoal</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Josefin+Sans:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="deco-backdrop" aria-hidden="true"></div>
+
+  <!-- Cabeçalho -->
+  <header id="appHeader" class="site-header">
+    <div class="container header-inner">
+      <button type="button" id="brandHomeBtn" class="brand" aria-label="Voltar para o acervo">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="34" height="34" fill="none">
+            <polygon points="20,2 38,20 20,38 2,20" stroke="currentColor" stroke-width="1.6" />
+            <polygon points="20,7 33,20 20,33 7,20" stroke="currentColor" stroke-width="1" opacity="0.7" />
+            <rect x="14" y="14" width="12" height="12" stroke="currentColor" stroke-width="1.4" />
+            <circle cx="20" cy="20" r="2.2" fill="currentColor" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">Caderno de Cinema</span>
+          <span class="brand-subtitle">Arquivo &amp; Crítica Pessoal</span>
+        </span>
+      </button>
+
+      <div class="header-actions">
+        <button type="button" id="themeToggleBtn" class="btn-icon" title="Alternar tema claro/escuro" aria-label="Alternar tema claro e escuro">
+          <svg id="themeIconDark" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5" />
+            <path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77" />
+          </svg>
+          <svg id="themeIconLight" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+          </svg>
+        </button>
+
+        <button type="button" id="editorBtn" class="btn btn-outline btn-editor" aria-haspopup="dialog">
+          <svg id="editorLockIcon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="10" rx="1" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          </svg>
+          <span id="editorBtnLabel">Modo editor</span>
+        </button>
+      </div>
+    </div>
+    <div class="header-rule" aria-hidden="true"></div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Aviso caso Supabase ainda não tenha sido configurado no app.js -->
+    <section id="configNoticeBanner" class="notice-banner hidden" role="alert">
+      <div class="notice-banner-title">Configuração inicial pendente</div>
+      <p>
+        Abra o arquivo <code>app.js</code> e preencha <code>SUPABASE_CONFIG.url</code> e
+        <code>SUPABASE_CONFIG.anonKey</code> com a <strong>Project URL</strong> e a
+        <strong>chave pública</strong> (<code>anon</code> / Publishable) do seu projeto Supabase.
+      </p>
+    </section>
+
+    <!-- VISÃO 1: COLEÇÃO -->
+    <section id="collectionView" aria-label="Acervo de análises">
+      <!-- Barra exclusiva do modo editor (aparece somente autenticado) -->
+      <div id="editorToolbar" class="editor-toolbar hidden">
+        <div class="editor-toolbar-info">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Sessão do editor ativa</span>
+        </div>
+        <div class="editor-toolbar-actions">
+          <button type="button" id="newMovieBtn" class="btn btn-primary">
+            + Nova análise
+          </button>
+          <button type="button" id="settingsBtn" class="btn btn-outline">
+            APIs &amp; Backup
+          </button>
+        </div>
+      </div>
+
+      <!-- Painel de estatísticas -->
+      <section id="statsSection" class="stats-panel" aria-label="Estatísticas do caderno">
+        <div class="deco-divider deco-divider-top" aria-hidden="true">
+          <span>◆</span><span class="line"></span><span class="label">Panorama do Acervo</span><span class="line"></span><span>◆</span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-cell">
+            <span class="stat-label">Filmes registrados</span>
+            <strong id="statTotal" class="stat-value">0</strong>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">Média final</span>
+            <strong id="statAvgFinal" class="stat-value">—</strong>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">Média técnica</span>
+            <strong id="statAvgTech" class="stat-value">—</strong>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">Média gosto</span>
+            <strong id="statAvgPersonal" class="stat-value">—</strong>
+          </div>
+          <button type="button" id="statMaxCard" class="stat-cell stat-cell-btn" disabled>
+            <span class="stat-label">Maior nota</span>
+            <strong id="statMaxScore" class="stat-value">—</strong>
+            <span id="statMaxTitle" class="stat-sub"></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Barra de busca, filtro, ordenação e visualização -->
+      <section class="controls-bar" aria-label="Pesquisar e filtrar análises">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.8-3.8" />
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            class="input search-input"
+            placeholder="Buscar por título, direção, gênero, ano ou trecho da review..."
+            aria-label="Buscar análises"
+          />
+          <button type="button" id="clearSearchBtn" class="clear-search hidden" aria-label="Limpar busca" title="Limpar busca">×</button>
+        </div>
+
+        <div class="controls-group">
+          <select id="scoreFilter" class="select" aria-label="Filtrar por faixa de nota">
+            <option value="all">Todas as notas</option>
+            <option value="9-10">9,0 – 10,0 · Obras-primas</option>
+            <option value="7.5-8.99">7,5 – 8,9 · Excelentes</option>
+            <option value="5-7.49">5,0 – 7,4 · Bons / Regulares</option>
+            <option value="0-4.99">0,0 – 4,9 · Abaixo da média</option>
+          </select>
+
+          <select id="sortSelect" class="select" aria-label="Ordenar análises">
+            <option value="watched_desc">Sessão (mais recente)</option>
+            <option value="watched_asc">Sessão (mais antiga)</option>
+            <option value="final_desc">Nota final (maior)</option>
+            <option value="final_asc">Nota final (menor)</option>
+            <option value="tech_desc">Nota técnica (maior)</option>
+            <option value="tech_asc">Nota técnica (menor)</option>
+            <option value="personal_desc">Gosto pessoal (maior)</option>
+            <option value="personal_asc">Gosto pessoal (menor)</option>
+            <option value="year_desc">Ano (mais novo)</option>
+            <option value="year_asc">Ano (mais antigo)</option>
+            <option value="title_asc">Título (A–Z)</option>
+            <option value="title_desc">Título (Z–A)</option>
+            <option value="imdb_desc">Nota IMDb (maior)</option>
+          </select>
+
+          <div class="view-toggle" role="group" aria-label="Modo de visualização">
+            <button type="button" id="viewGridBtn" class="toggle-btn active" title="Visualização em grade" aria-label="Grade" aria-pressed="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" />
+                <rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" />
+              </svg>
+            </button>
+            <button type="button" id="viewListBtn" class="toggle-btn" title="Visualização em lista" aria-label="Lista" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div class="results-meta-bar">
+        <span id="resultsCount" class="results-count"></span>
+        <button type="button" id="exportJsonBtn" class="btn-link">Exportar backup (.json)</button>
+      </div>
+
+      <!-- Estados de carregamento / erro / vazio -->
+      <div id="loadingState" class="state-box hidden" role="status">
+        <div class="deco-spinner" aria-hidden="true"></div>
+        <p>Abrindo os arquivos do caderno...</p>
+      </div>
+
+      <div id="errorState" class="state-box state-error hidden" role="alert">
+        <h3>Não foi possível carregar o acervo</h3>
+        <p id="errorStateMsg"></p>
+        <button type="button" id="retryLoadBtn" class="btn btn-outline">Tentar novamente</button>
+      </div>
+
+      <div id="emptyState" class="state-box empty-state hidden">
+        <div class="empty-ornament" aria-hidden="true">◆ ─── ✦ ─── ◆</div>
+        <h3 id="emptyStateTitle">O caderno ainda está em branco</h3>
+        <p id="emptyStateDesc">Nenhuma análise foi registrada até o momento. Quando novas sessões forem catalogadas, elas aparecerão aqui.</p>
+        <button type="button" id="emptyAddBtn" class="btn btn-primary hidden">+ Registrar primeira análise</button>
+      </div>
+
+      <!-- Lista/Grade de filmes -->
+      <div id="moviesContainer" class="movies-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- VISÃO 2: LEITURA EDITORIAL -->
+    <article id="readerView" class="reader-view hidden" aria-label="Leitura da análise">
+      <div id="readerActionsBar" class="reader-actions-bar no-print">
+        <button type="button" id="backToCollectionBtn" class="btn btn-outline">
+          ← Voltar ao acervo
+        </button>
+        <div class="reader-actions-right">
+          <button type="button" id="copyReviewBtn" class="btn btn-outline">Copiar texto</button>
+          <button type="button" id="exportTxtBtn" class="btn btn-outline">Exportar .txt</button>
+          <button type="button" id="printReviewBtn" class="btn btn-outline">Imprimir / PDF</button>
+          <button type="button" id="readerEditBtn" class="btn btn-primary hidden">Editar</button>
+          <button type="button" id="readerDeleteBtn" class="btn btn-danger hidden">Excluir</button>
+        </div>
+      </div>
+
+      <div class="reader-sheet">
+        <header id="readerHero" class="reader-hero">
+          <div id="readerBackdropWrap" class="reader-backdrop-wrap" aria-hidden="true">
+            <img id="readerBackdropImg" class="reader-backdrop-img hidden" alt="" referrerpolicy="no-referrer" />
+            <div class="reader-backdrop-scrim"></div>
+          </div>
+
+          <div class="reader-hero-content">
+            <div id="readerPosterSlot" class="reader-poster-slot"></div>
+
+            <div class="reader-heading-block">
+              <div class="reader-kicker">Registro de Sessão</div>
+              <h1 id="readerTitle" class="reader-title"></h1>
+              <p id="readerOriginalTitle" class="reader-original-title hidden"></p>
+              <p id="readerMetaLine" class="reader-meta-line"></p>
+
+              <div id="readerTags" class="reader-tags"></div>
+
+              <div class="reader-score-strip">
+                <div class="score-medallion">
+                  <span class="score-medallion-label">Nota Final</span>
+                  <strong id="readerFinalScore" class="score-medallion-value">—</strong>
+                  <span class="score-medallion-max">de 10</span>
+                </div>
+                <div class="score-breakdown">
+                  <div>
+                    <span class="breakdown-label">Análise Técnica</span>
+                    <strong id="readerTechMini" class="breakdown-value">—</strong>
+                  </div>
+                  <div class="breakdown-sep" aria-hidden="true"></div>
+                  <div>
+                    <span class="breakdown-label">Gosto Pessoal</span>
+                    <strong id="readerPersonalMini" class="breakdown-value">—</strong>
+                  </div>
+                  <div id="readerImdbSep" class="breakdown-sep hidden" aria-hidden="true"></div>
+                  <div id="readerImdbBlock" class="hidden">
+                    <span class="breakdown-label">IMDb</span>
+                    <strong id="readerImdbValue" class="breakdown-value">—</strong>
+                    <span id="readerImdbDiff" class="breakdown-diff"></span>
+                    <a id="readerImdbLink" class="breakdown-link hidden" target="_blank" rel="noopener noreferrer">Abrir IMDb ↗</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="reader-body">
+          <div id="readerSpoilerBanner" class="spoiler-banner hidden">
+            <span class="spoiler-diamond" aria-hidden="true">◆</span>
+            <span>Este documento pode conter spoilers.</span>
+            <span class="spoiler-diamond" aria-hidden="true">◆</span>
+          </div>
+
+          <section id="readerSynopsisWrap" class="reader-synopsis hidden">
+            <h2 class="section-label">Sinopse</h2>
+            <p id="readerSynopsis"></p>
+          </section>
+
+          <section class="reader-section">
+            <div class="deco-divider" aria-hidden="true">
+              <span>◆</span><span class="line"></span><span class="label">Review</span><span class="line"></span><span>◆</span>
+            </div>
+            <div id="readerReview" class="editorial-prose"></div>
+          </section>
+
+          <section class="reader-section">
+            <div class="deco-divider" aria-hidden="true">
+              <span>◆</span><span class="line"></span><span class="label">Análise Técnica</span><span class="line"></span><span>◆</span>
+            </div>
+            <div class="section-score-header">
+              <p class="section-hint">Soma dos cinco critérios técnicos (de 0 a 1 cada).</p>
+              <strong id="readerTechTotal" class="section-score-pill">0,0 / 5</strong>
+            </div>
+            <div id="readerCriteriaList" class="criteria-list"></div>
+          </section>
+
+          <section class="reader-section">
+            <div class="deco-divider" aria-hidden="true">
+              <span>◆</span><span class="line"></span><span class="label">Gosto Pessoal</span><span class="line"></span><span>◆</span>
+            </div>
+            <div class="personal-card">
+              <div class="personal-card-head">
+                <div>
+                  <h3 class="criterion-title">Impressão Subjetiva</h3>
+                  <p class="criterion-guide">Nota sem critério técnico: o quanto o filme pegou, se vou rever, em que contexto assisti.</p>
+                </div>
+                <strong id="readerPersonalScore" class="criterion-score">0,0 / 5</strong>
+              </div>
+              <div class="score-bar-track" aria-hidden="true">
+                <div id="readerPersonalBar" class="score-bar-fill"></div>
+              </div>
+              <div id="readerPersonalNotes" class="editorial-prose personal-prose"></div>
+            </div>
+          </section>
+
+          <section class="reader-summary-box">
+            <span class="summary-kicker">Veredito Consolidado</span>
+            <strong id="readerSummaryFinal" class="summary-final">0,0 / 10</strong>
+            <span id="readerSummaryFormula" class="summary-formula"></span>
+          </section>
+
+          <footer id="readerFooterMeta" class="reader-footer-meta"></footer>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer no-print">
+    <div class="container footer-inner">
+      <p class="footer-brand">◆ Caderno de Cinema ◆</p>
+      <p class="footer-attribution">
+        Arquivo pessoal de crítica cinematográfica. Metadados de filmes podem ser obtidos via TMDb ou OMDb (este produto utiliza a API do TMDb, mas não é endossado ou certificado pelo TMDb).
+      </p>
+    </div>
+  </footer>
+
+  <!-- MODAL: LOGIN (sem cadastro público) -->
+  <div id="loginModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">Acesso Restrito</span>
+          <h2 id="loginModalTitle" class="modal-title">Modo Editor</h2>
+        </div>
+        <button type="button" id="closeLoginModalBtn" class="btn-icon modal-close" aria-label="Fechar">×</button>
+      </div>
+      <form id="loginForm" class="modal-body" novalidate>
+        <p class="modal-desc">
+          Entre com sua conta pessoal para registrar, editar, excluir análises e gerenciar chaves da API.
+        </p>
+
+        <div class="field">
+          <label for="loginEmail">E-mail</label>
+          <input type="email" id="loginEmail" class="input" autocomplete="email" placeholder="voce@exemplo.com" required />
+        </div>
+
+        <div class="field">
+          <label for="loginPassword">Senha</label>
+          <input type="password" id="loginPassword" class="input" autocomplete="current-password" placeholder="Sua senha" required />
+        </div>
+
+        <p id="loginError" class="form-error hidden" role="alert"></p>
+
+        <div class="modal-footer-inline">
+          <button type="submit" id="loginSubmitBtn" class="btn btn-primary btn-block">Entrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: FORMULÁRIO DE ANÁLISE (CRIAR / EDITAR) -->
+  <div id="editorModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="editorModalTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">Caderno de Análises</span>
+          <h2 id="editorModalTitle" class="modal-title">Nova Análise</h2>
+        </div>
+        <button type="button" id="closeEditorModalBtn" class="btn-icon modal-close" aria-label="Fechar">×</button>
+      </div>
+
+      <form id="movieForm" class="modal-body" novalidate>
+        <input type="hidden" id="fieldMovieId" />
+        <input type="hidden" id="fieldExternalSource" value="manual" />
+        <input type="hidden" id="fieldExternalId" />
+
+        <!-- Busca em 2 etapas via API gratuita -->
+        <section id="apiSearchPanel" class="api-panel">
+          <div class="api-panel-head">
+            <div>
+              <h3 class="api-panel-title">Buscar metadados do filme</h3>
+              <p class="api-panel-hint">Etapa 1: pesquise pelo título. Etapa 2: clique em um resultado para preencher automaticamente.</p>
+            </div>
+            <select id="apiProviderSelect" class="select select-sm" aria-label="Provedor da API">
+              <option value="tmdb">TMDb (pt-BR)</option>
+              <option value="omdb">OMDb</option>
+            </select>
+          </div>
+
+          <div id="apiKeyWarning" class="api-warning hidden">
+            <span>Nenhuma chave salva para a API selecionada. Você pode preencher manualmente ou configurar agora:</span>
+            <button type="button" id="openSettingsFromFormBtn" class="btn-link">Configurar chaves</button>
+          </div>
+
+          <div class="api-search-row">
+            <input type="text" id="apiSearchQuery" class="input" placeholder="Ex.: La Passion de Dodin Bouffant, Cidade de Deus..." aria-label="Título para buscar na API" />
+            <button type="button" id="apiSearchBtn" class="btn btn-outline">Buscar</button>
+          </div>
+
+          <div id="apiSearchStatus" class="api-status hidden"></div>
+          <div id="apiSearchResults" class="api-results hidden"></div>
+        </section>
+
+        <!-- Cabeçalho / Metadados -->
+        <div class="deco-divider deco-divider-form" aria-hidden="true">
+          <span>◆</span><span class="line"></span><span class="label">Dados do Filme &amp; Sessão</span><span class="line"></span><span>◆</span>
+        </div>
+
+        <div class="form-grid-with-poster">
+          <div class="form-fields-stack">
+            <div class="form-row-2">
+              <div class="field">
+                <label for="fieldTitle">Título do Filme *</label>
+                <input type="text" id="fieldTitle" class="input" required placeholder="Nome exibido no caderno" />
+              </div>
+              <div class="field">
+                <label for="fieldOriginalTitle">Título Original</label>
+                <input type="text" id="fieldOriginalTitle" class="input" placeholder="Opcional" />
+              </div>
+            </div>
+
+            <div class="form-row-3">
+              <div class="field">
+                <label for="fieldYear">Ano</label>
+                <input type="number" id="fieldYear" class="input" min="1880" max="2100" placeholder="2023" />
+              </div>
+              <div class="field">
+                <label for="fieldWatchedDate">Data da Sessão</label>
+                <input type="date" id="fieldWatchedDate" class="input" />
+              </div>
+              <div class="field">
+                <label for="fieldRuntime">Duração (min)</label>
+                <input type="number" id="fieldRuntime" class="input" min="1" max="1000" placeholder="135" />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label for="fieldDirector">Direção</label>
+                <input type="text" id="fieldDirector" class="input" placeholder="Nome(s) da direção" />
+              </div>
+              <div class="field">
+                <label for="fieldGenres">Gênero(s)</label>
+                <input type="text" id="fieldGenres" class="input" placeholder="Drama, Romance..." />
+              </div>
+            </div>
+          </div>
+
+          <div class="poster-preview-box">
+            <div id="fieldPosterPreview" class="poster-preview-slot"></div>
+            <span class="poster-preview-caption">Prévia do pôster</span>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="fieldPosterUrl">URL do Pôster</label>
+            <input type="text" id="fieldPosterUrl" class="input" inputmode="url" placeholder="https://..." />
+          </div>
+          <div class="field">
+            <label for="fieldBackdropUrl">URL do Backdrop (fundo)</label>
+            <input type="text" id="fieldBackdropUrl" class="input" inputmode="url" placeholder="https://..." />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="fieldImdbRating">Nota no IMDb (0 a 10, opcional)</label>
+            <input type="text" id="fieldImdbRating" class="input" inputmode="decimal" placeholder="Ex.: 7,8" />
+          </div>
+          <div class="field">
+            <label for="fieldImdbId">ID do IMDb (opcional)</label>
+            <input type="text" id="fieldImdbId" class="input" placeholder="Ex.: tt0111161" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fieldSynopsis">Sinopse</label>
+          <textarea id="fieldSynopsis" class="textarea textarea-sm" rows="2" placeholder="Resumo breve da obra (opcional)..."></textarea>
+        </div>
+
+        <label class="checkbox-field">
+          <input type="checkbox" id="fieldHasSpoilers" checked />
+          <span>Exibir aviso: <em>"Este documento pode conter spoilers."</em></span>
+        </label>
+
+        <!-- Review -->
+        <div class="deco-divider deco-divider-form" aria-hidden="true">
+          <span>◆</span><span class="line"></span><span class="label">Review</span><span class="line"></span><span>◆</span>
+        </div>
+
+        <div class="field">
+          <label for="fieldReview">Texto livre</label>
+          <textarea id="fieldReview" class="textarea" rows="6" placeholder="Primeiras impressões, o que marcou, comparações com outras obras... Separe parágrafos com uma linha em branco."></textarea>
+        </div>
+
+        <!-- Barra de cálculo ao vivo -->
+        <div class="live-score-bar" aria-live="polite">
+          <div class="live-score-item">
+            <span>Análise Técnica</span>
+            <strong id="liveTechScore">0,0 / 5</strong>
+          </div>
+          <div class="live-score-op" aria-hidden="true">+</div>
+          <div class="live-score-item">
+            <span>Gosto Pessoal</span>
+            <strong id="livePersonalScore">0,0 / 5</strong>
+          </div>
+          <div class="live-score-op" aria-hidden="true">=</div>
+          <div class="live-score-item live-score-total">
+            <span>Nota Final</span>
+            <strong id="liveFinalScore">0,0 / 10</strong>
+          </div>
+        </div>
+
+        <!-- Análise Técnica -->
+        <div class="deco-divider deco-divider-form" aria-hidden="true">
+          <span>◆</span><span class="line"></span><span class="label">Análise Técnica (0 a 1 cada)</span><span class="line"></span><span>◆</span>
+        </div>
+        <p class="form-helper">Aceita vírgula ou ponto decimal (ex.: <code>0,8</code> ou <code>0.8</code>).</p>
+
+        <div class="criteria-form-list">
+          <div class="criterion-form-row">
+            <div class="criterion-form-head">
+              <div>
+                <label for="scoreScript" class="criterion-form-title">1. Roteiro</label>
+                <span class="criterion-form-guide">Estrutura, ideias, diálogos, final. Por que essa nota?</span>
+              </div>
+              <div class="score-input-wrap">
+                <input type="text" id="scoreScript" class="input score-input" inputmode="decimal" placeholder="0,0" data-max="1" />
+                <span>/ 1</span>
+              </div>
+            </div>
+            <textarea id="notesScript" class="textarea textarea-sm" rows="2" placeholder="Justificativa para Roteiro..."></textarea>
+          </div>
+
+          <div class="criterion-form-row">
+            <div class="criterion-form-head">
+              <div>
+                <label for="scoreDirection" class="criterion-form-title">2. Direção</label>
+                <span class="criterion-form-guide">Condução da história, ritmo, escolhas criativas.</span>
+              </div>
+              <div class="score-input-wrap">
+                <input type="text" id="scoreDirection" class="input score-input" inputmode="decimal" placeholder="0,0" data-max="1" />
+                <span>/ 1</span>
+              </div>
+            </div>
+            <textarea id="notesDirection" class="textarea textarea-sm" rows="2" placeholder="Justificativa para Direção..."></textarea>
+          </div>
+
+          <div class="criterion-form-row">
+            <div class="criterion-form-head">
+              <div>
+                <label for="scoreActing" class="criterion-form-title">3. Atuação</label>
+                <span class="criterion-form-guide">Elenco, destaques e, nas animações, a dublagem brasileira.</span>
+              </div>
+              <div class="score-input-wrap">
+                <input type="text" id="scoreActing" class="input score-input" inputmode="decimal" placeholder="0,0" data-max="1" />
+                <span>/ 1</span>
+              </div>
+            </div>
+            <textarea id="notesActing" class="textarea textarea-sm" rows="2" placeholder="Justificativa para Atuação..."></textarea>
+          </div>
+
+          <div class="criterion-form-row">
+            <div class="criterion-form-head">
+              <div>
+                <label for="scoreCinematography" class="criterion-form-title">4. Fotografia</label>
+                <span class="criterion-form-guide">Enquadramentos, luz, cores, efeitos visuais.</span>
+              </div>
+              <div class="score-input-wrap">
+                <input type="text" id="scoreCinematography" class="input score-input" inputmode="decimal" placeholder="0,0" data-max="1" />
+                <span>/ 1</span>
+              </div>
+            </div>
+            <textarea id="notesCinematography" class="textarea textarea-sm" rows="2" placeholder="Justificativa para Fotografia..."></textarea>
+          </div>
+
+          <div class="criterion-form-row">
+            <div class="criterion-form-head">
+              <div>
+                <label for="scoreSound" class="criterion-form-title">5. Som &amp; Atmosfera</label>
+                <span class="criterion-form-guide">Trilha sonora, efeitos sonoros, ambientação.</span>
+              </div>
+              <div class="score-input-wrap">
+                <input type="text" id="scoreSound" class="input score-input" inputmode="decimal" placeholder="0,0" data-max="1" />
+                <span>/ 1</span>
+              </div>
+            </div>
+            <textarea id="notesSound" class="textarea textarea-sm" rows="2" placeholder="Justificativa para Som &amp; Atmosfera..."></textarea>
+          </div>
+        </div>
+
+        <!-- Gosto Pessoal -->
+        <div class="deco-divider deco-divider-form" aria-hidden="true">
+          <span>◆</span><span class="line"></span><span class="label">Gosto Pessoal (0 a 5)</span><span class="line"></span><span>◆</span>
+        </div>
+
+        <div class="criterion-form-row criterion-form-personal">
+          <div class="criterion-form-head">
+            <div>
+              <label for="scorePersonal" class="criterion-form-title">Gosto Pessoal</label>
+              <span class="criterion-form-guide">Nota sem critério técnico: o quanto o filme pegou, se vou rever, em que contexto assisti.</span>
+            </div>
+            <div class="score-input-wrap">
+              <input type="text" id="scorePersonal" class="input score-input" inputmode="decimal" placeholder="0,0" data-max="5" />
+              <span>/ 5</span>
+            </div>
+          </div>
+          <textarea id="notesPersonal" class="textarea textarea-sm" rows="3" placeholder="Por que esse filme ficou com essa nota pessoal?"></textarea>
+        </div>
+
+        <p id="formError" class="form-error hidden" role="alert"></p>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelEditorBtn" class="btn btn-outline">Cancelar</button>
+          <button type="submit" id="saveMovieBtn" class="btn btn-primary">Salvar análise</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURAÇÕES DO EDITOR (CHAVES PRIVADAS + BACKUP + LOGOUT) -->
+  <div id="settingsModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">Cofre Privado · user_settings</span>
+          <h2 id="settingsModalTitle" class="modal-title">APIs &amp; Backup</h2>
+        </div>
+        <button type="button" id="closeSettingsModalBtn" class="btn-icon modal-close" aria-label="Fechar">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="account-strip">
+          <div>
+            <span class="account-label">Conectado como</span>
+            <strong id="loggedUserEmail" class="account-email"></strong>
+          </div>
+          <button type="button" id="logoutBtn" class="btn btn-danger btn-sm">Sair</button>
+        </div>
+
+        <form id="settingsForm" class="settings-section" novalidate>
+          <h3 class="settings-heading">Chaves das APIs de filmes</h3>
+          <p class="modal-desc">
+            Salvas exclusivamente na tabela privada <code>user_settings</code> com RLS — visitantes nunca têm acesso a esses valores e nada é gravado no <code>localStorage</code>.
+          </p>
+
+          <div class="field">
+            <label for="settingPreferredApi">API preferida</label>
+            <select id="settingPreferredApi" class="select">
+              <option value="tmdb">TMDb (recomendada — pt-BR e backdrop)</option>
+              <option value="omdb">OMDb</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="settingTmdbKey">TMDb API Key (v3)</label>
+            <div class="secret-input-wrap">
+              <input type="password" id="settingTmdbKey" class="input" autocomplete="off" placeholder="Cole sua chave v3 do TMDb" />
+              <button type="button" class="btn-secret-toggle" data-target="settingTmdbKey">Mostrar</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="settingOmdbKey">OMDb API Key</label>
+            <div class="secret-input-wrap">
+              <input type="password" id="settingOmdbKey" class="input" autocomplete="off" placeholder="Cole sua chave da OMDb" />
+              <button type="button" class="btn-secret-toggle" data-target="settingOmdbKey">Mostrar</button>
+            </div>
+          </div>
+
+          <p id="settingsStatus" class="form-status hidden" role="status"></p>
+
+          <div class="settings-btn-row">
+            <button type="submit" id="saveSettingsBtn" class="btn btn-primary">Salvar chaves</button>
+            <button type="button" id="clearKeysBtn" class="btn btn-outline">Limpar chaves</button>
+          </div>
+        </form>
+
+        <div class="deco-divider deco-divider-form" aria-hidden="true">
+          <span>◆</span><span class="line"></span><span class="label">Backup &amp; Restauração</span><span class="line"></span><span>◆</span>
+        </div>
+
+        <section class="settings-section">
+          <p class="modal-desc">
+            O backup em <code>.json</code> inclui apenas suas análises (nunca inclui suas chaves de API). Na importação, registros com o mesmo título, ano e data de sessão são ignorados automaticamente.
+          </p>
+          <div class="settings-btn-row">
+            <button type="button" id="settingsExportJsonBtn" class="btn btn-outline">Exportar .json</button>
+            <label class="btn btn-outline file-btn">
+              Importar .json
+              <input type="file" id="importJsonFile" accept="application/json,.json" hidden />
+            </label>
+          </div>
+          <p id="importStatus" class="form-status hidden" role="status"></p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAÇÃO REUTILIZÁVEL -->
+  <div id="confirmModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 id="confirmTitle" class="modal-title">Confirmar ação</h2>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" class="modal-desc"></p>
+        <div class="modal-footer modal-footer-tight">
+          <button type="button" id="confirmCancelBtn" class="btn btn-outline">Cancelar</button>
+          <button type="button" id="confirmOkBtn" class="btn btn-danger">Confirmar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificações toast -->
+  <div id="toastContainer" class="toast-container no-print" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
