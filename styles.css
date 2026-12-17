@@ -2117,12 +2117,19 @@ html[data-theme="light"] .btn-primary {
   .deco-divider .line {
     background: #999 !important;
   }
-  .criterion-card, .personal-card, .reader-summary-box, .spoiler-banner {
+.criterion-card, .personal-card, .reader-summary-box, .spoiler-banner {
     break-inside: avoid;
     page-break-inside: avoid;
   }
+  .breakdown-link {
+    display: none !important;
+  }
+  .breakdown-diff {
+    color: #444444 !important;
+  }
+}
 
-  /* Comparação com nota IMDb */
+/* Comparação com nota IMDb */
 .score-breakdown {
   flex-wrap: wrap;
   gap: 14px 20px;
@@ -2171,16 +2178,6 @@ html[data-theme="light"] .btn-primary {
   .breakdown-sep {
     display: none;
   }
-}
-
-@media print {
-  .breakdown-link {
-    display: none !important;
-  }
-  .breakdown-diff {
-    color: #444444 !important;
-  }
-}
 }
 
 /* Card de comparação Você vs IMDb */
